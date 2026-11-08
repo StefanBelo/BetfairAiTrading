@@ -32,6 +32,7 @@ This directory contains research documents and analysis for Betfair AI trading.
 - [HorseRacing/HorseRacingTrifectaPrompt.md](HorseRacing/HorseRacingTrifectaPrompt.md)
 - [HorseRacing/HorseRacingWinnerRate.md](HorseRacing/HorseRacingWinnerRate.md)
 - [HorseRacing/HorseracingFalseFavouriteDetection.md](HorseRacing/HorseracingFalseFavouriteDetection.md)
+- [HorseRacing/RacingTvSectionalsPaceShapeAnalyst.md](HorseRacing/RacingTvSectionalsPaceShapeAnalyst.md)
 - [General/Prompts.md](General/Prompts.md)
 - [General/3-Tick-Back-Lay-Strategy.md](General/3-Tick-Back-Lay-Strategy.md)
 - [General/3-Tick-General/Back-Lay-Strategy-TradedPrices.md](General/3-Tick-General/Back-Lay-Strategy-TradedPrices.md)

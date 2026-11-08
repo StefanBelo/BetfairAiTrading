@@ -29,6 +29,14 @@ This directory contains community posts, articles, and real-world examples showc
   - Silent execution version for automated deployment with minimal output
 
 ## Available Posts
+### [Agentic Bfexplorer: Auditing a Live Strategy and Simulating a Dutching Alternative](BfexplorerAgentic_LiveStrategyAudit_DutchingCounterfactual.md)
+**An AI agent reads a running Bfexplorer session over MCP, writes its own F# settlement script, runs it in the live app via Execute Console Script, and returns a dutching counterfactual: +17.6% ROI on 2+ runner dutches vs −41.2% on single-runner cases.**
+
+![Agentic live debugging](images/AgenticBfexplorerLiveDebugging.png)
+
+### [Reddit Post: I Asked an AI Agent to Audit My Live Bfexplorer Strategy and Re-Settle It as a Dutch](RedditPost_AgenticLiveStrategyAudit_Dutching.md)
+**Short community intro to the article above: the live audit loop, the +17.6% vs −41.2% dutching split, and the honest caveat that it is a modelled settlement, not observed bets.**
+
 ### [Introducing Bfexplorer Studio: Code, Analyze, and Automate Betfair Trading — No IDE Required](BfexplorerStudioPost.md)
 **Test, automate, and analyze Betfair trading strategies in a multi-language interactive environment—no IDE required. Direct access to bfexplorer and Betfair APIs, instant code execution, and seamless workflow automation.**
 
