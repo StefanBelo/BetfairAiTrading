@@ -1,0 +1,568 @@
+{
+    "meta": {
+        "status": 200,
+        "code": "OK"
+    },
+    "runners": [
+        {
+            "id": 8862990,
+            "race_iq": {
+                "race_metrics": {
+                    "jump_index": {
+                        "metric_title": "Jump Index",
+                        "value": null,
+                        "unit": "rating",
+                        "rank": null,
+                        "average": null,
+                        "percentage": null
+                    },
+                    "fsp": null,
+                    "lengths_gained_jumping": {
+                        "metric_title": "LGJ",
+                        "value": "6.75",
+                        "unit": "lengths",
+                        "rank": 1,
+                        "average": "-1.47",
+                        "percentage": "1.0"
+                    },
+                    "top_speed": {
+                        "metric_title": "Top Speed",
+                        "value": "34.27",
+                        "unit": "speed",
+                        "rank": 3,
+                        "average": "34.27",
+                        "percentage": "0.7458"
+                    }
+                },
+                "jumping": {
+                    "entry_speed": {
+                        "metric_title": "Entry Speed",
+                        "value": "31.95",
+                        "unit": "speed",
+                        "rank": 1,
+                        "average": "31.21",
+                        "percentage": "1.0"
+                    },
+                    "speed_lost": {
+                        "metric_title": "Speed Lost",
+                        "value": "-2.25",
+                        "unit": "speed",
+                        "rank": 1,
+                        "average": "-4.36",
+                        "percentage": "1.0"
+                    },
+                    "time_in_envelope": {
+                        "metric_title": "Time in Envelope",
+                        "value": "4.5",
+                        "unit": "seconds",
+                        "rank": 1
+                    },
+                    "exit_speed": {
+                        "metric_title": "Exit Speed",
+                        "value": "30.39",
+                        "unit": "speed",
+                        "rank": 1
+                    },
+                    "recovery_time": {
+                        "metric_title": "Recovery Time",
+                        "value": "0.35",
+                        "unit": "seconds",
+                        "rank": 1
+                    },
+                    "positive_jump_percentage": {
+                        "metric_title": "Positive Jump %",
+                        "value": "1.0",
+                        "unit": "percentage",
+                        "rank": 1
+                    }
+                },
+                "stride": {
+                    "min_frequency": {
+                        "metric_title": "Min Frequency",
+                        "value": "1.91",
+                        "unit": "sps",
+                        "rank": 5
+                    },
+                    "avg_frequency": {
+                        "metric_title": "Avg Frequency",
+                        "value": "2.07",
+                        "unit": "sps",
+                        "rank": 4
+                    },
+                    "max_frequency": {
+                        "metric_title": "Max Frequency",
+                        "value": "2.13",
+                        "unit": "sps",
+                        "rank": 5
+                    },
+                    "min_length": {
+                        "metric_title": "Min Length",
+                        "value": "6.43",
+                        "unit": "meters",
+                        "rank": 1
+                    },
+                    "avg_length": {
+                        "metric_title": "Avg Length",
+                        "value": "6.97",
+                        "unit": "meters",
+                        "rank": 1
+                    },
+                    "max_length": {
+                        "metric_title": "Max Length",
+                        "value": "7.44",
+                        "unit": "meters",
+                        "rank": 1
+                    }
+                }
+            }
+        },
+        {
+            "id": 8862987,
+            "race_iq": {
+                "race_metrics": {
+                    "jump_index": {
+                        "metric_title": "Jump Index",
+                        "value": null,
+                        "unit": "rating",
+                        "rank": null,
+                        "average": null,
+                        "percentage": null
+                    },
+                    "fsp": null,
+                    "lengths_gained_jumping": {
+                        "metric_title": "LGJ",
+                        "value": "-1.47",
+                        "unit": "lengths",
+                        "rank": 3,
+                        "average": "-1.47",
+                        "percentage": "0.1285"
+                    },
+                    "top_speed": {
+                        "metric_title": "Top Speed",
+                        "value": "34.68",
+                        "unit": "speed",
+                        "rank": 2,
+                        "average": "34.27",
+                        "percentage": "0.9378"
+                    }
+                },
+                "jumping": {
+                    "entry_speed": {
+                        "metric_title": "Entry Speed",
+                        "value": "31.23",
+                        "unit": "speed",
+                        "rank": 2,
+                        "average": "31.21",
+                        "percentage": "0.6743"
+                    },
+                    "speed_lost": {
+                        "metric_title": "Speed Lost",
+                        "value": "-5.01",
+                        "unit": "speed",
+                        "rank": 5,
+                        "average": "-4.36",
+                        "percentage": "0.0"
+                    },
+                    "time_in_envelope": {
+                        "metric_title": "Time in Envelope",
+                        "value": "4.95",
+                        "unit": "seconds",
+                        "rank": 2
+                    },
+                    "exit_speed": {
+                        "metric_title": "Exit Speed",
+                        "value": "28.47",
+                        "unit": "speed",
+                        "rank": 3
+                    },
+                    "recovery_time": {
+                        "metric_title": "Recovery Time",
+                        "value": "2.9",
+                        "unit": "seconds",
+                        "rank": 3
+                    },
+                    "positive_jump_percentage": {
+                        "metric_title": "Positive Jump %",
+                        "value": "0.0",
+                        "unit": "percentage",
+                        "rank": 4
+                    }
+                },
+                "stride": {
+                    "min_frequency": {
+                        "metric_title": "Min Frequency",
+                        "value": "1.95",
+                        "unit": "sps",
+                        "rank": 3
+                    },
+                    "avg_frequency": {
+                        "metric_title": "Avg Frequency",
+                        "value": "2.17",
+                        "unit": "sps",
+                        "rank": 1
+                    },
+                    "max_frequency": {
+                        "metric_title": "Max Frequency",
+                        "value": "2.24",
+                        "unit": "sps",
+                        "rank": 2
+                    },
+                    "min_length": {
+                        "metric_title": "Min Length",
+                        "value": "5.48",
+                        "unit": "meters",
+                        "rank": 4
+                    },
+                    "avg_length": {
+                        "metric_title": "Avg Length",
+                        "value": "6.49",
+                        "unit": "meters",
+                        "rank": 3
+                    },
+                    "max_length": {
+                        "metric_title": "Max Length",
+                        "value": "7.04",
+                        "unit": "meters",
+                        "rank": 3
+                    }
+                }
+            }
+        },
+        {
+            "id": 8862983,
+            "race_iq": {
+                "race_metrics": {
+                    "jump_index": {
+                        "metric_title": "Jump Index",
+                        "value": null,
+                        "unit": "rating",
+                        "rank": null,
+                        "average": null,
+                        "percentage": null
+                    },
+                    "fsp": null,
+                    "lengths_gained_jumping": {
+                        "metric_title": "LGJ",
+                        "value": "-1.34",
+                        "unit": "lengths",
+                        "rank": 2,
+                        "average": "-1.47",
+                        "percentage": "0.1432"
+                    },
+                    "top_speed": {
+                        "metric_title": "Top Speed",
+                        "value": "34.81",
+                        "unit": "speed",
+                        "rank": 1,
+                        "average": "34.27",
+                        "percentage": "1.0"
+                    }
+                },
+                "jumping": {
+                    "entry_speed": {
+                        "metric_title": "Entry Speed",
+                        "value": "31.21",
+                        "unit": "speed",
+                        "rank": 3,
+                        "average": "31.21",
+                        "percentage": "0.663"
+                    },
+                    "speed_lost": {
+                        "metric_title": "Speed Lost",
+                        "value": "-4.44",
+                        "unit": "speed",
+                        "rank": 4,
+                        "average": "-4.36",
+                        "percentage": "0.2071"
+                    },
+                    "time_in_envelope": {
+                        "metric_title": "Time in Envelope",
+                        "value": "4.95",
+                        "unit": "seconds",
+                        "rank": 3
+                    },
+                    "exit_speed": {
+                        "metric_title": "Exit Speed",
+                        "value": "28.25",
+                        "unit": "speed",
+                        "rank": 4
+                    },
+                    "recovery_time": {
+                        "metric_title": "Recovery Time",
+                        "value": "3.12",
+                        "unit": "seconds",
+                        "rank": 4
+                    },
+                    "positive_jump_percentage": {
+                        "metric_title": "Positive Jump %",
+                        "value": "0.6667",
+                        "unit": "percentage",
+                        "rank": 2
+                    }
+                },
+                "stride": {
+                    "min_frequency": {
+                        "metric_title": "Min Frequency",
+                        "value": "2.03",
+                        "unit": "sps",
+                        "rank": 1
+                    },
+                    "avg_frequency": {
+                        "metric_title": "Avg Frequency",
+                        "value": "2.16",
+                        "unit": "sps",
+                        "rank": 2
+                    },
+                    "max_frequency": {
+                        "metric_title": "Max Frequency",
+                        "value": "2.35",
+                        "unit": "sps",
+                        "rank": 1
+                    },
+                    "min_length": {
+                        "metric_title": "Min Length",
+                        "value": "5.14",
+                        "unit": "meters",
+                        "rank": 5
+                    },
+                    "avg_length": {
+                        "metric_title": "Avg Length",
+                        "value": "6.26",
+                        "unit": "meters",
+                        "rank": 5
+                    },
+                    "max_length": {
+                        "metric_title": "Max Length",
+                        "value": "6.87",
+                        "unit": "meters",
+                        "rank": 5
+                    }
+                }
+            }
+        },
+        {
+            "id": 8862994,
+            "race_iq": {
+                "race_metrics": {
+                    "jump_index": {
+                        "metric_title": "Jump Index",
+                        "value": null,
+                        "unit": "rating",
+                        "rank": null,
+                        "average": null,
+                        "percentage": null
+                    },
+                    "fsp": null,
+                    "lengths_gained_jumping": {
+                        "metric_title": "LGJ",
+                        "value": "-1.58",
+                        "unit": "lengths",
+                        "rank": 4,
+                        "average": "-1.47",
+                        "percentage": "0.1176"
+                    },
+                    "top_speed": {
+                        "metric_title": "Top Speed",
+                        "value": "32.66",
+                        "unit": "speed",
+                        "rank": 5,
+                        "average": "34.27",
+                        "percentage": "0.0"
+                    }
+                },
+                "jumping": {
+                    "entry_speed": {
+                        "metric_title": "Entry Speed",
+                        "value": "29.74",
+                        "unit": "speed",
+                        "rank": 5,
+                        "average": "31.21",
+                        "percentage": "0.0"
+                    },
+                    "speed_lost": {
+                        "metric_title": "Speed Lost",
+                        "value": "-4.36",
+                        "unit": "speed",
+                        "rank": 3,
+                        "average": "-4.36",
+                        "percentage": "0.2344"
+                    },
+                    "time_in_envelope": {
+                        "metric_title": "Time in Envelope",
+                        "value": "5.02",
+                        "unit": "seconds",
+                        "rank": 4
+                    },
+                    "exit_speed": {
+                        "metric_title": "Exit Speed",
+                        "value": "29.1",
+                        "unit": "speed",
+                        "rank": 2
+                    },
+                    "recovery_time": {
+                        "metric_title": "Recovery Time",
+                        "value": "2.32",
+                        "unit": "seconds",
+                        "rank": 2
+                    },
+                    "positive_jump_percentage": {
+                        "metric_title": "Positive Jump %",
+                        "value": "0.3333",
+                        "unit": "percentage",
+                        "rank": 3
+                    }
+                },
+                "stride": {
+                    "min_frequency": {
+                        "metric_title": "Min Frequency",
+                        "value": "1.93",
+                        "unit": "sps",
+                        "rank": 4
+                    },
+                    "avg_frequency": {
+                        "metric_title": "Avg Frequency",
+                        "value": "2.06",
+                        "unit": "sps",
+                        "rank": 5
+                    },
+                    "max_frequency": {
+                        "metric_title": "Max Frequency",
+                        "value": "2.15",
+                        "unit": "sps",
+                        "rank": 4
+                    },
+                    "min_length": {
+                        "metric_title": "Min Length",
+                        "value": "5.92",
+                        "unit": "meters",
+                        "rank": 2
+                    },
+                    "avg_length": {
+                        "metric_title": "Avg Length",
+                        "value": "6.67",
+                        "unit": "meters",
+                        "rank": 2
+                    },
+                    "max_length": {
+                        "metric_title": "Max Length",
+                        "value": "7.04",
+                        "unit": "meters",
+                        "rank": 2
+                    }
+                }
+            }
+        },
+        {
+            "id": 8862986,
+            "race_iq": {
+                "race_metrics": {
+                    "jump_index": {
+                        "metric_title": "Jump Index",
+                        "value": null,
+                        "unit": "rating",
+                        "rank": null,
+                        "average": null,
+                        "percentage": null
+                    },
+                    "fsp": null,
+                    "lengths_gained_jumping": {
+                        "metric_title": "LGJ",
+                        "value": "-2.69",
+                        "unit": "lengths",
+                        "rank": 5,
+                        "average": "-1.47",
+                        "percentage": "0.0"
+                    },
+                    "top_speed": {
+                        "metric_title": "Top Speed",
+                        "value": "33.75",
+                        "unit": "speed",
+                        "rank": 4,
+                        "average": "34.27",
+                        "percentage": "0.508"
+                    }
+                },
+                "jumping": {
+                    "entry_speed": {
+                        "metric_title": "Entry Speed",
+                        "value": "30.39",
+                        "unit": "speed",
+                        "rank": 4,
+                        "average": "31.21",
+                        "percentage": "0.2957"
+                    },
+                    "speed_lost": {
+                        "metric_title": "Speed Lost",
+                        "value": "-3.97",
+                        "unit": "speed",
+                        "rank": 2,
+                        "average": "-4.36",
+                        "percentage": "0.3743"
+                    },
+                    "time_in_envelope": {
+                        "metric_title": "Time in Envelope",
+                        "value": "5.03",
+                        "unit": "seconds",
+                        "rank": 5
+                    },
+                    "exit_speed": {
+                        "metric_title": "Exit Speed",
+                        "value": "27.67",
+                        "unit": "speed",
+                        "rank": 5
+                    },
+                    "recovery_time": {
+                        "metric_title": "Recovery Time",
+                        "value": "4.61",
+                        "unit": "seconds",
+                        "rank": 5
+                    },
+                    "positive_jump_percentage": {
+                        "metric_title": "Positive Jump %",
+                        "value": "0.0",
+                        "unit": "percentage",
+                        "rank": 4
+                    }
+                },
+                "stride": {
+                    "min_frequency": {
+                        "metric_title": "Min Frequency",
+                        "value": "1.96",
+                        "unit": "sps",
+                        "rank": 2
+                    },
+                    "avg_frequency": {
+                        "metric_title": "Avg Frequency",
+                        "value": "2.09",
+                        "unit": "sps",
+                        "rank": 3
+                    },
+                    "max_frequency": {
+                        "metric_title": "Max Frequency",
+                        "value": "2.22",
+                        "unit": "sps",
+                        "rank": 3
+                    },
+                    "min_length": {
+                        "metric_title": "Min Length",
+                        "value": "5.74",
+                        "unit": "meters",
+                        "rank": 3
+                    },
+                    "avg_length": {
+                        "metric_title": "Avg Length",
+                        "value": "6.36",
+                        "unit": "meters",
+                        "rank": 4
+                    },
+                    "max_length": {
+                        "metric_title": "Max Length",
+                        "value": "7.01",
+                        "unit": "meters",
+                        "rank": 4
+                    }
+                }
+            }
+        }
+    ]
+}

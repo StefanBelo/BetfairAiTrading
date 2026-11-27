@@ -6,6 +6,7 @@
   </Configurations>
   <Folder Name="/src/">
     <Project Path="src/AiAgentCSharp/AiAgentCSharp.csproj" />
+    <Project Path="src/BeloSoft.Bfexplorer.UKBettingForumBots/BeloSoft.Bfexplorer.UKBettingForumBots.fsproj" />
     <Project Path="src/HelloBetfair/CSharp/MyStrategyBotTrigger/MyStrategyBotTrigger.csproj" />
     <Project Path="src/RacingStatto/FSharp/AnalyzeResults/AnalyzeResults.fsproj" />
     <Project Path="src/RacingStatto/FSharp/ExportResultsToCSV/ExportResultsToCSV.fsproj" />
