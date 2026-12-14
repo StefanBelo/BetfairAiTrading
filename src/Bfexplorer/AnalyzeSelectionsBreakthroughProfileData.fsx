@@ -73,19 +73,57 @@ let noMarketMetricsFilter (marketMetrics : MarketMetrics) =
 let myMarketMetricsFilter (marketMetrics : MarketMetrics) =
     (* marketMetrics.Runners = marketMetrics.RatableRunners && *) marketMetrics.MarketAgreement >= 0.05
 
+let marketMetricsFilterBestBack (marketMetrics : MarketMetrics) =
+    marketMetrics.Runners = marketMetrics.RatableRunners &&
+    marketMetrics.MarketAgreement >= 0.1 &&
+    marketMetrics.StrongestDifference >= 3.0 && marketMetrics.MeanAbsDifference >= 1.0 &&
+    marketMetrics.FavouriteProbability < 30.0
+
 let isNotRemovedSelectionSelectionData (selectionData : SelectionBreakthroughProfileData) =
     isNotRemovedSelection selectionData.Selection
 
+let filterSelectionDataBestBack (selectionData : SelectionBreakthroughProfileData) =
+    isNotRemovedSelectionSelectionData selectionData && 
+    selectionData.Rank <= 3 && selectionData.RankDelta > 0 &&
+    selectionData.ProbabilityDifference > 0.0 &&   
+    selectionData.CandidateRuns >= 3 && selectionData.ReferenceProfiles >= 4 && 
+    selectionData.FormConsistency > 0.0 && selectionData.EvidenceMass >= 0.7 && selectionData.Similarity >= 0.5
+
+let filterSelectionDataByTrend (selectionData : SelectionBreakthroughProfileData) =
+    isNotRemovedSelectionSelectionData selectionData 
+        && 
+    (
+        selectionData.Trend = MarketTrend.Shortening
+            ||
+        selectionData.FavouriteIndex = 1uy
+    )
+
+let filterSelectionDataByProbabilityDifference (selectionData : SelectionBreakthroughProfileData) =
+    isNotRemovedSelectionSelectionData selectionData && 
+    selectionData.StartPrice < 100.0 &&
+    selectionData.ProbabilityDifference > 0.0 && selectionData.RankDelta >= 0
+
 let filterSelectionDataByBetterRankDelta (selectionData : SelectionBreakthroughProfileData) =
-    isNotRemovedSelectionSelectionData selectionData && selectionData.ModelProbability >= 10.0 && selectionData.RankDelta > 0
+    isNotRemovedSelectionSelectionData selectionData && 
+    //(selectionData.Trend <> MarketTrend.Drifting || selectionData.PassesAllGates) &&
+    selectionData.StartPrice < 100.0 &&
+    selectionData.ModelProbability > 0.0 && selectionData.RankDelta >= 0
+
+let filterSelectionDataByPriceAndBetterRankDelta (selectionData : SelectionBreakthroughProfileData) =
+    isNotRemovedSelectionSelectionData selectionData && 
+    selectionData.StartPrice > 3.0 && selectionData.StartPrice < 100.0 &&
+    selectionData.ModelProbability > 0.0 && selectionData.RankDelta >= 0
 
 let filterSelectionDataByEqualRank (selectionData : SelectionBreakthroughProfileData) =
-    isNotRemovedSelectionSelectionData selectionData && selectionData.ModelProbability > 0.0 && selectionData.RankDelta = 0
+    isNotRemovedSelectionSelectionData selectionData && 
+    selectionData.Trend <> MarketTrend.Drifting &&
+    selectionData.ModelProbability > 0.0 && selectionData.RankDelta >= 0
 
 let filterSelectionDataByAI (selectionData : SelectionBreakthroughProfileData) =
-    isNotRemovedSelectionSelectionData selectionData 
-    //&& selectionData.Candidate && selectionData.Similarity > 0.0 
-    && selectionData.ProbabilityDifference > 0.0 && selectionData.RankDelta > 0
+    isNotRemovedSelectionSelectionData selectionData &&
+    //selectionData.Candidate && selectionData.Similarity > 0.0 &&
+    //selectionData.Trend <> MarketTrend.Drifting &&
+    selectionData.Rank > 0 && selectionData.ProbabilityDifference > 0.0 && selectionData.RankDelta >= 0
 
 let myTradeFilterSelectionData (selectionData : SelectionBreakthroughProfileData) =
     true
@@ -96,15 +134,189 @@ let myBackBetFilterSelectionData (selectionData : SelectionBreakthroughProfileDa
     //&& selectionData.StartPrice > MinimalPrice
 
 let myLayBetFilterSelectionDataByAI (selectionData : SelectionBreakthroughProfileData) =
-    isNotRemovedSelectionSelectionData selectionData 
+    isNotRemovedSelectionSelectionData selectionData
+        &&
+    selectionData.Trend <> MarketTrend.Shortening 
         && 
     (
         let rankDelta = selectionData.RankDelta
 
-        rankDelta < 0 && (* abs rankDelta > 2 && *)
+        rankDelta = 0 && (* abs rankDelta > 2 && *)
         selectionData.ModelProbability > 0.0 && selectionData.ProbabilityDifference < 0 && 
         selectionData.StartPrice <= MaximalPrice
     )
+
+let getDutchBetResult numberOfDutchBets (filterSelectionData : SelectionBreakthroughProfileData -> bool) (selectionsData : SelectionBreakthroughProfileData list) = maybe {
+    let mySelectionsData = selectionsData |> List.filter filterSelectionData    
+    let numberOfDedicatedSelections = mySelectionsData.Length
+
+    // The live strategy treats NumberOfDedicatedSelections as a MINIMUM:
+    // `numberOfDedicatedSelections < required` is the only skip condition. Exactly the required
+    // number of selections must therefore run, not only one more than that.
+    if numberOfDedicatedSelections >= numberOfDutchBets
+    then
+        let dutchSelections =
+            mySelectionsData
+            |> List.sortByDescending (fun selectionData -> selectionData.ModelProbability)
+            |> List.take (min numberOfDedicatedSelections numberOfDutchBets)
+            |> List.map (fun selectionData ->          
+                    let selectionBetPriceSize = SelectionBetPriceSize (selectionData.Selection, BetType.Back) 
+
+                    selectionBetPriceSize.Odds <- selectionData.StartPrice
+                    selectionBetPriceSize
+                )
+
+        let bookValue = DutchingCalculations.GetBookValue dutchSelections
+
+        if DutchingCalculations.GetCanPlaceDutchingBets (bookValue, BetType.Back)
+        then
+            DutchingCalculations.CalculateForStakeToDutch (dutchSelections, Stake * float numberOfDutchBets) |> ignore
+
+            let betResult =
+                dutchSelections
+                |> List.map (fun selectionData -> 
+                        if isWinnerSelection selectionData.Selection
+                        then
+                            (selectionData.Odds - 1.0) * selectionData.Stake
+                        else
+                            -selectionData.Stake
+                    )
+                |> List.sum
+
+            let dutchSelectionNames =
+                dutchSelections 
+                |> List.map (fun selectionData -> selectionData.Selection.Name)
+                |> String.concat ", "
+
+            return betResult, dutchSelectionNames
+}
+
+let getDutchBetResultByRank numberOfDutchBets (filterSelectionData : SelectionBreakthroughProfileData -> bool) (selectionsData : SelectionBreakthroughProfileData list) = maybe {
+    let mySelectionsData = selectionsData |> List.filter filterSelectionData
+    let numberOfSelections = mySelectionsData.Length
+
+    if numberOfSelections >= numberOfDutchBets
+    then
+        let dutchSelections =
+            mySelectionsData
+            |> List.sortBy (fun selectionData -> selectionData.Rank)                
+            |> List.take (min numberOfSelections numberOfDutchBets)
+            |> List.map (fun selectionData ->          
+                    let selectionBetPriceSize = SelectionBetPriceSize (selectionData.Selection, BetType.Back) 
+
+                    selectionBetPriceSize.Odds <- selectionData.StartPrice
+                    selectionBetPriceSize
+                )
+
+        let bookValue = DutchingCalculations.GetBookValue dutchSelections
+
+        if DutchingCalculations.GetCanPlaceDutchingBets (bookValue, BetType.Back)
+        then
+            let totalStake = DutchingCalculations.CalculateForStakeToDutch (dutchSelections, Stake)
+
+            let betResult =
+                match dutchSelections |> List.tryFind (fun selectionBetPriceSize -> isWinnerSelection selectionBetPriceSize.Selection) with
+                | Some selectionBetPriceSize ->
+                    let winnerStake = selectionBetPriceSize.Stake
+                    let grossWinnerProfit = (selectionBetPriceSize.Odds - 1.0) * winnerStake
+                    grossWinnerProfit - (totalStake - winnerStake)
+                | None -> -totalStake
+
+            return betResult, bookValue
+}
+
+let getBackBetResult numberOfBackBets (filterSelectionData : SelectionBreakthroughProfileData -> bool) (selectionsData : SelectionBreakthroughProfileData list) = maybe {
+    let mySelectionsData = selectionsData |> List.filter filterSelectionData    
+    let numberOfDedicatedSelections = mySelectionsData.Length
+
+    if numberOfDedicatedSelections >= numberOfBackBets
+    then
+        let stake = Stake
+
+        let backSelections =
+            mySelectionsData
+            |> List.sortBy (fun selectionData -> selectionData.Rank)                
+            |> List.take (min numberOfDedicatedSelections numberOfBackBets)
+
+        if backSelections |> List.forall (fun selectionData -> selectionData.StartPrice > MinimalPrice)
+        then
+            let betResult =
+                backSelections
+                |> List.map (fun selectionData -> 
+                        if isWinnerSelection selectionData.Selection
+                        then
+                            (selectionData.StartPrice - 1.0) * stake
+                        else
+                            -stake
+                    )
+                |> List.sum
+
+            let backSelectionNames =
+                backSelections
+                |> List.map (fun selectionData -> selectionData.Selection.Name)
+                |> String.concat ", "
+
+            return betResult, backSelectionNames
+}
+
+(*
+    Best Back Results    
+*)
+
+let reportBestBack (market : Market) = maybe {
+    let! marketMetrics = tryGetMarketMetricsBreakthroughProfileData market
+
+    if marketMetricsFilterBestBack marketMetrics
+    then
+        let! selectionsData = tryGetSelectionsBreakthroughProfileData filterSelectionDataBestBack market
+
+        let! selectionData =
+            selectionsData 
+            |> List.sortByDescending (fun selectionData -> selectionData.ModelProbability)
+            |> List.tryHead
+        
+        let selection = selectionData.Selection
+        
+        let startPrice = selectionData.StartPrice
+        let isWinner = isWinnerSelection selection
+        let backResult = if isWinner then (startPrice - 1.0) * Stake else -Stake
+
+        let reportText = 
+            sprintf "%s | %d/%d - %s ~ %.2f | %A | %.2f | %.2f | %A" (toStartTime market) 
+                selectionData.Rank selectionData.FavouriteIndex selection.Name startPrice
+                selectionData.Trend 
+                selectionData.ModelProbability
+                backResult
+                selection.Status
+
+        return backResult, isWinner, reportText
+}
+
+let doReportBestBack (markets : Market list) =
+    let mutable numberOfBets = 0
+    let mutable numberOfWinners = 0
+    let mutable totalBackBetResult = 0.0
+
+    markets
+    |> List.choose reportBestBack
+    |> List.map (fun (backResult, isWinner, reportText) -> 
+            totalBackBetResult <- totalBackBetResult + backResult
+            numberOfBets <- numberOfBets + 1
+
+            if isWinner
+            then
+                numberOfWinners <- numberOfWinners + 1
+
+            reportText
+        )
+    |> String.concat "\n"
+    |> fun reportText -> 
+        printfn "Best Back Bets\n\n%s\n\nTotal bet result: %.2f | %d/%d" reportText 
+            totalBackBetResult numberOfWinners numberOfBets
+
+(*
+    Trade Results    
+*)
 
 let reportMyTrade (market : Market) = maybe {
     if market.HaveMatchedBets
@@ -129,7 +341,8 @@ let reportMyTrade (market : Market) = maybe {
         let tradeResult = defaultNullableArg market.SettledProfit 0.0
 
         let startPrice = selectionData.StartPrice
-        let backResult = if isWinnerSelection selection then (startPrice - 1.0) * 100.0 else -100.0
+        let isWinner = isWinnerSelection selection
+        let backResult = if isWinner then (startPrice - 1.0) * 100.0 else -100.0
 
         let reportText = 
             sprintf "%s | %d/%d - %s ~ %.2f | %A | %.2f | %.2f | %A" (toStartTime market) 
@@ -139,95 +352,87 @@ let reportMyTrade (market : Market) = maybe {
                 tradeResult
                 selection.Status
 
-        return tradeResult, profitAtTime, backResult, reportText
+        return tradeResult, profitAtTime, isWinner, backResult, reportText
 }
 
-let getDutchBetResult numberOfDutchBets (selectionsData : SelectionBreakthroughProfileData list) = maybe {
-    let numberOfSelections = selectionsData.Length
+let doReportMyTrade (markets : Market list) =
+    let mutable numberOfTrades = 0
+    let mutable numberOfWinners = 0
+    let mutable totalTradeResult = 0.0
+    let mutable totalTradeResultAtTime = 0.0
+    let mutable totalBackBetResult = 0.0
 
-    if numberOfSelections > numberOfDutchBets
-    then
-        let mySelectionsData =
-            selectionsData
-            |> List.sortByDescending (fun selectionData -> selectionData.ModelProbability)                
-            |> List.take (min numberOfSelections numberOfDutchBets)
+    markets
+    |> List.choose reportMyTrade
+    |> List.map (fun (tradeResult, profitAtTime, isWinner, backResult, reportText) -> 
+            totalTradeResult <- totalTradeResult + tradeResult
+            totalTradeResultAtTime <- totalTradeResultAtTime + profitAtTime
+            totalBackBetResult <- totalBackBetResult + backResult
+            numberOfTrades <- numberOfTrades + 1
 
-        let dutchSelections =
-            mySelectionsData
-            |> List.map (fun selectionData ->          
-                    let selectionBetPriceSize = SelectionBetPriceSize (selectionData.Selection, BetType.Back) 
+            if isWinner
+            then
+                numberOfWinners <- numberOfWinners + 1
 
-                    selectionBetPriceSize.Odds <- selectionData.StartPrice
-                    selectionBetPriceSize
-                )
+            reportText
+        )
+    |> String.concat "\n"
+    |> fun reportText -> 
+        printfn "My Trades\n\n%s\n\nTotal trade result: %.2f | %.2f | %d/%d\nTotal back bet result: %.2f" reportText 
+            totalTradeResult totalTradeResultAtTime numberOfWinners numberOfTrades totalBackBetResult
 
-        let bookValue = DutchingCalculations.GetBookValue dutchSelections
+(*
+    Dutch Bet Results
+*)
 
-        if DutchingCalculations.GetCanPlaceDutchingBets (bookValue, BetType.Back)
-        then
-            let totalStake = DutchingCalculations.CalculateForStakeToDutch (dutchSelections, Stake * float numberOfDutchBets)
-
-            let betResult =
-                match dutchSelections |> List.tryFind (fun selectionBetPriceSize -> isWinnerSelection selectionBetPriceSize.Selection) with
-                | Some selectionBetPriceSize -> (selectionBetPriceSize.Odds - 1.0) * selectionBetPriceSize.Stake
-                | None -> -totalStake
-
-            return betResult, bookValue
-}
-
-let reportDutchBet (marketMetricsfilter : MarketMetrics -> bool) (market : Market) = maybe {
+let reportDutchBet (marketMetricsfilter : MarketMetrics -> bool) (filterSelectionData : SelectionBreakthroughProfileData -> bool) (market : Market) = maybe {
     let! marketMetrics = tryGetMarketMetricsBreakthroughProfileData market
-    let! selectionsData = tryGetSelectionsBreakthroughProfileData myBackBetFilterSelectionData market
+    let! selectionsData = tryGetSelectionsBreakthroughProfileData isNotRemovedSelectionSelectionData market
     let! selectionData = tryGetSelectionDataWinner (market, selectionsData)
     
     if marketMetricsfilter marketMetrics
     then
-        let! (betResult, _bookValue) = getDutchBetResult NumberOfBets selectionsData
+        let! (betResult, dutchSelectionNames) = getDutchBetResult NumberOfBets filterSelectionData selectionsData
         
         let reportText =
-            sprintf "%s | %d/%d - %s ~ %.2f | %.2f | %.2f" (toStartTime market) 
+            sprintf "%s | %d/%d - %s ~ %.2f | %s | %.2f ~ %.2f/%d | %.2f" (toStartTime market) 
                 selectionData.Rank selectionData.FavouriteIndex selectionData.Selection.Name selectionData.StartPrice
-                selectionData.ModelProbability
+                dutchSelectionNames
+                selectionData.ModelProbability marketMetrics.EffectiveRunners marketMetrics.RatableRunners
                 betResult
 
         return betResult, reportText
 }
 
-let getDutchBetResultByRank numberOfDutchBets (filterSelectionData : SelectionBreakthroughProfileData -> bool) (selectionsData : SelectionBreakthroughProfileData list) = maybe {
-    let mySelectionsData = selectionsData |> List.filter filterSelectionData
+let doReportDutchBet (markets : Market list) =
+    let mutable numberOfBets = 0
+    let mutable numberOfWinners = 0    
+    let mutable totalDutchBetResult = 0.0
 
-    let numberOfSelections = mySelectionsData.Length
+    markets
+    |> List.choose (reportDutchBet myMarketMetricsFilter filterSelectionDataByBetterRankDelta)
+    |> List.map (fun (betResult, reportText) -> 
+            totalDutchBetResult <- totalDutchBetResult + betResult
+            numberOfBets <- numberOfBets + 1
 
-    if numberOfSelections >= numberOfDutchBets
-    then
-        let dutchSelections =
-            mySelectionsData
-            |> List.sortBy (fun selectionData -> selectionData.Rank)                
-            |> List.take (min numberOfSelections numberOfDutchBets)
-            |> List.map (fun selectionData ->          
-                    let selectionBetPriceSize = SelectionBetPriceSize (selectionData.Selection, BetType.Back) 
+            if betResult > 0.0
+            then
+                numberOfWinners <- numberOfWinners + 1
 
-                    selectionBetPriceSize.Odds <- selectionData.StartPrice
-                    selectionBetPriceSize
-                )
+            reportText
+        )
+    |> String.concat "\n"
+    |> fun reportText -> 
+        printfn "\n\nDutch Bets\n\n%s\n\nTotal dutch bet result: %.2f | %d/%d" reportText 
+            totalDutchBetResult numberOfWinners numberOfBets
 
-        let bookValue = DutchingCalculations.GetBookValue dutchSelections
-
-        if DutchingCalculations.GetCanPlaceDutchingBets (bookValue, BetType.Back)
-        then
-            let totalStake = DutchingCalculations.CalculateForStakeToDutch (dutchSelections, Stake * float numberOfDutchBets)
-
-            let betResult =
-                match dutchSelections |> List.tryFind (fun selectionBetPriceSize -> isWinnerSelection selectionBetPriceSize.Selection) with
-                | Some selectionBetPriceSize -> (selectionBetPriceSize.Odds - 1.0) * selectionBetPriceSize.Stake
-                | None -> -totalStake
-
-            return betResult, bookValue
-}
+(*
+    Dutch Bet Results - By Rank
+*)
 
 let reportDutchBetByRank (marketMetricsfilter : MarketMetrics -> bool) (filterSelectionData : SelectionBreakthroughProfileData -> bool) (market : Market) = maybe {
     let! marketMetrics = tryGetMarketMetricsBreakthroughProfileData market
-    let! selectionsData = tryGetSelectionsBreakthroughProfileData myBackBetFilterSelectionData market
+    let! selectionsData = tryGetSelectionsBreakthroughProfileData isNotRemovedSelectionSelectionData market
     let! selectionData = tryGetSelectionDataWinner (market, selectionsData)
     
     if marketMetricsfilter marketMetrics
@@ -243,51 +448,67 @@ let reportDutchBetByRank (marketMetricsfilter : MarketMetrics -> bool) (filterSe
         return betResult, reportText
 }
 
-let getBackBetResult numberOfBackBets (selectionsData : SelectionBreakthroughProfileData list) = maybe {
-    let numberOfSelections = selectionsData.Length
+let doReportDutchBetByRank (markets : Market list) =
+    let mutable totalDutchBetResultByRank = 0.0
 
-    if numberOfSelections > numberOfBackBets
-    then
-        let mySelectionsData =
-            selectionsData
-            |> List.sortBy (fun selectionData -> selectionData.Rank)                
-            |> List.take (min numberOfSelections numberOfBackBets)
+    markets
+    |> List.choose (reportDutchBetByRank myMarketMetricsFilter filterSelectionDataByTrend (* filterSelectionDataByBetterRankDelta *))
+    |> List.map (fun (betResult, reportText) -> 
+            totalDutchBetResultByRank <- totalDutchBetResultByRank + betResult
 
-        let minimalPriceToBack = float numberOfBackBets
+            reportText
+        )
+    |> String.concat "\n"
+    |> fun reportText -> printfn "\n\nDutch Bets by Rank\n\n%s\n\nTotal dutch bet result by rank: %.2f" reportText totalDutchBetResultByRank
 
-        if mySelectionsData |> List.forall (fun selectionData -> selectionData.StartPrice > minimalPriceToBack)
-        then
-            let betResult =
-                mySelectionsData
-                |> List.map (fun selectionData -> 
-                        if isWinnerSelection selectionData.Selection
-                        then
-                            (selectionData.StartPrice - 1.0) * Stake
-                        else
-                            -Stake
-                    )
-                |> List.sum
-
-            return betResult
-}
+(*
+    Back Bet Results by Rank
+*)
 
 let reportBackBet (filterMarketMetrics : MarketMetrics -> bool) (filterSelectionData : SelectionBreakthroughProfileData -> bool) (market : Market) = maybe {
     let! marketMetrics = tryGetMarketMetricsBreakthroughProfileData market
-    let! selectionsData = tryGetSelectionsBreakthroughProfileData filterSelectionData market
+    let! selectionsData = tryGetSelectionsBreakthroughProfileData isNotRemovedSelectionSelectionData market
     let! selectionData = tryGetSelectionDataWinner (market, selectionsData)
     
     if filterMarketMetrics marketMetrics
     then
-        let! betResult = getBackBetResult NumberOfBets selectionsData
+        let! (betResult, backSelectionNames) = getBackBetResult NumberOfBets filterSelectionData selectionsData
         
         let reportText =
-            sprintf "%s | %d/%d - %s ~ %.2f | %.2f | %.2f" (toStartTime market) 
+            sprintf "%s | %d/%d - %s ~ %.2f | %s | %.2f | %.2f" (toStartTime market) 
                 selectionData.Rank selectionData.FavouriteIndex selectionData.Selection.Name selectionData.StartPrice
+                backSelectionNames
                 selectionData.ModelProbability
                 betResult
 
         return betResult, reportText
 }
+
+let doReportBackBet (markets : Market list) =
+    let mutable numberOfBets = 0
+    let mutable numberOfWinners = 0    
+    let mutable totalBetResult = 0.0
+
+    markets
+    |> List.choose (reportBackBet myMarketMetricsFilter filterSelectionDataByBetterRankDelta)
+    |> List.map (fun (betResult, reportText) -> 
+            totalBetResult <- totalBetResult + betResult
+            numberOfBets <- numberOfBets + 1
+
+            if betResult > 0.0
+            then
+                numberOfWinners <- numberOfWinners + 1
+
+            reportText
+        )
+    |> String.concat "\n"
+    |> fun reportText -> 
+        printfn "\n\nBack Bets by Rank\n\n%s\n\nTotal back bet result: %.2f | %d/%d" reportText 
+            totalBetResult numberOfWinners numberOfBets
+
+(*
+    Lay Bet Results
+*)
 
 let reportLayBet (filterMarketMetrics : MarketMetrics -> bool) (filterSelectionData : SelectionBreakthroughProfileData -> bool) (market : Market) = maybe {
     let! marketMetrics = tryGetMarketMetricsBreakthroughProfileData market
@@ -318,6 +539,32 @@ let reportLayBet (filterMarketMetrics : MarketMetrics -> bool) (filterSelectionD
         return betResult, price, reportText
 }
 
+let doReportLayBet (markets : Market list) =
+    let mutable numberOfLayBets = 0
+    let mutable numberOfLostBets = 0
+    let mutable totalLayBetResult = 0.0
+    let mutable layPrices = List.empty<float>
+
+    markets
+    |> List.choose (reportLayBet myMarketMetricsFilter myLayBetFilterSelectionDataByAI)
+    |> List.map (fun (betResult, price, reportText) -> 
+            totalLayBetResult <- totalLayBetResult + betResult
+            layPrices <- price :: layPrices
+            numberOfLayBets <- numberOfLayBets + 1
+
+            if betResult < 0.0
+            then
+                numberOfLostBets <- numberOfLostBets + 1
+
+            reportText
+        )
+    |> String.concat "\n"
+    |> fun reportText -> 
+            printfn "\n\nLay Bets\n\n%s\n\nTotal lay bet result: %.2f | %d/%d\nAverage price: %.2f" reportText totalLayBetResult 
+                numberOfLostBets numberOfLayBets
+                (if layPrices.IsEmpty then 0.0 else layPrices |> List.average)
+
+
 /// <summary>
 /// Execute
 /// </summary>
@@ -329,92 +576,8 @@ let Execute (bfexplorer : IBfexplorerConsole) =
     then
         printf "No closed markets."
     else
-        (*
-            Trade Results    
-        *)
-
-        let mutable totalTradeResult = 0.0
-        let mutable totalTradeResultAtTime = 0.0
-        let mutable totalBackBetResult = 0.0
-
-        closedMarkets
-        |> List.choose reportMyTrade
-        |> List.map (fun (tradeResult, profitAtTime, backResult, reportText) -> 
-                totalTradeResult <- totalTradeResult + tradeResult
-                totalTradeResultAtTime <- totalTradeResultAtTime + profitAtTime
-                totalBackBetResult <- totalBackBetResult + backResult
-
-                reportText
-            )
-        |> String.concat "\n"
-        |> fun reportText -> 
-            printfn "My Trades\n\n%s\n\nTotal trade result: %.2f (%.2f)\nTotal back bet result: %.2f" reportText 
-                totalTradeResult totalTradeResultAtTime totalBackBetResult
-
-        (*
-            Dutch Bet Results
-        *)
-
-        let mutable totalDutchBetResult = 0.0
-
-        closedMarkets
-        |> List.choose (reportDutchBet myMarketMetricsFilter)
-        |> List.map (fun (betResult, reportText) -> 
-                totalDutchBetResult <- totalDutchBetResult + betResult
-
-                reportText
-            )
-        |> String.concat "\n"
-        |> fun reportText -> printfn "\n\nDutch Bets\n\n%s\n\nTotal dutch bet result: %.2f" reportText totalDutchBetResult
-
-        (*
-            Dutch Bet Results - By Rank
-        *)
-
-        let mutable totalDutchBetResultByRank = 0.0
-
-        closedMarkets
-        |> List.choose (reportDutchBetByRank noMarketMetricsFilter filterSelectionDataByAI)
-        |> List.map (fun (betResult, reportText) -> 
-                totalDutchBetResultByRank <- totalDutchBetResultByRank + betResult
-
-                reportText
-            )
-        |> String.concat "\n"
-        |> fun reportText -> printfn "\n\nDutch Bets by Rank\n\n%s\n\nTotal dutch bet result by rank: %.2f" reportText totalDutchBetResultByRank
-
-        (*
-            Back Bet Results by Rank
-        *)
-
-        let mutable totalBetResult = 0.0
-
-        closedMarkets
-        |> List.choose (reportBackBet noMarketMetricsFilter filterSelectionDataByAI)
-        |> List.map (fun (betResult, reportText) -> 
-                totalBetResult <- totalBetResult + betResult
-
-                reportText
-            )
-        |> String.concat "\n"
-        |> fun reportText -> printfn "\n\nBack Bets by Rank\n\n%s\n\nTotal back bet result: %.2f" reportText totalBetResult
-
-        (*
-            Lay Bet Results
-        *)
-
-        let mutable totalLayBetResult = 0.0
-        let mutable layPrices = List.empty<float>
-
-        closedMarkets
-        |> List.choose (reportLayBet noMarketMetricsFilter myLayBetFilterSelectionDataByAI)
-        |> List.map (fun (betResult, price, reportText) -> 
-                totalLayBetResult <- totalLayBetResult + betResult
-                layPrices <- price :: layPrices
-
-                reportText
-            )
-        |> String.concat "\n"
-        |> fun reportText -> printfn "\n\nLay Bets\n\n%s\n\nTotal lay bet result: %.2f\nAverage price: %.2f" reportText totalLayBetResult (if layPrices.IsEmpty then 0.0 else layPrices |> List.average)
-
-
+        //doReportMyTrade closedMarkets
+        doReportBestBack closedMarkets
+        doReportDutchBet closedMarkets
+        doReportBackBet closedMarkets
+        doReportLayBet closedMarkets
